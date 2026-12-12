@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimedia Magic Mirror — 3D Presentation</title>
+<meta name="description" content="3D presentation of a Multimedia Systems final project: browser-based real-time video effects (chroma keying, temporal clones, emoji mirror, wagon-wheel aliasing).">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/NotoSansTC-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NotoSerifTC-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/deck.css?v=20261130d"><!-- 改了樣式就換這個版本號，瀏覽器才不會拿到舊的 -->
+</head>
+<body>
+<!-- 多媒體魔術鏡 3D 簡報（公開網址版，簡報3D/tools/build_site.py 產生）。左右鍵換頁、G 總覽、P 講稿、K 暫停影片、R 重播、F 全螢幕 -->
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+  <div id="hud">
+    <div id="chapters" title="點擊切換章節"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div id="tabs"></div>
+    <div id="topr">
+      <span id="page" title="投影片總覽與快速跳頁 (G)"></span>
+      <span class="key key-vid" data-k="k" title="暫停／播放畫面影片 (K)"><b>K</b><span>Pause 暫停</span></span>
+      <span class="key" data-k="r" title="重播鏡頭動畫與影片 (R)"><b>R</b>Replay 重播</span>
+      <span class="key" data-k="p" title="講稿與 Q&A 小抄 (P)"><b>P</b>Notes 講稿</span>
+    </div>
+    <div id="panels"></div>
+    <svg id="leaders" viewBox="0 0 1920 1080" preserveAspectRatio="none"></svg>
+    <div id="labels"></div>
+  </div>
+  <div id="presenter"><div id="pNotes"></div></div>
+  <div id="overview"><div id="ovInner"></div></div>
+</div>
+<script>
+// 影片和圖片：程式裡的原路徑 → 網站上的檔案（D.url() 會換成這裡的網址）
+window.DECK_ASSETS = {
+"../簡報/影片/魔術鏡_四個特效.mp4": "media/6b7a65aaa1b1.mp4",
+"../簡報/素材/codec_sent_6s.png": "media/17e6489b14a0.png",
+"../簡報/素材/flow_in.jpg": "media/87c4cac41a27.jpg",
+"../簡報/素材/flow_out.jpg": "media/6ba1a8f641ce.jpg",
+"../簡報/素材/p_clone_1a.jpg": "media/12549631692d.jpg",
+"../簡報/素材/p_clone_1b.jpg": "media/6d71c962c507.jpg",
+"../簡報/素材/p_emoji_5a.jpg": "media/cd4c4a509a55.jpg",
+"../簡報/素材/p_emoji_5b.jpg": "media/f29b8bd49332.jpg",
+"../簡報/素材/p_key_1a.jpg": "media/9bd771e5a612.jpg",
+"../簡報/素材/p_key_1b.jpg": "media/6ba1a8f641ce.jpg",
+"../簡報/素材/thumb_clone.jpg": "media/1c988f7e68fb.jpg",
+"../簡報/素材/thumb_emoji.jpg": "media/48f14d29ea88.jpg",
+"../簡報/素材/thumb_exposure.jpg": "media/0352ab15189a.jpg",
+"../簡報/素材/thumb_key.jpg": "media/824d793bd88b.jpg",
+"../簡報/素材/thumb_split.jpg": "media/3a701965f851.jpg",
+"../簡報/素材/thumb_wheel.jpg": "media/a257de7b3ecc.jpg",
+"../輸出/成品/1_操作錄影_換背景.mp4": "media/7f7842c6c0a6.mp4",
+"../輸出/成品/2_操作錄影_分身與扭曲.mp4": "media/feb925412f9c.mp4",
+"../輸出/成品/3_操作錄影_Emoji與掉包.mp4": "media/699b366282dc.mp4",
+"../輸出/成品/4_操作錄影_車輪互動.mp4": "media/0744d9936672.mp4",
+"../輸出/成品/Emoji鏡子_EMJ2比較.png": "media/b98c6f80d0de.png",
+"../輸出/成品/Emoji鏡子_拆解影片.mp4": "media/1d43a78dd1a2.mp4",
+"../輸出/成品/分身_拆解影片.mp4": "media/abf880948177.mp4",
+"../輸出/成品/分身_時間扭曲影片.mp4": "media/d95968faa747.mp4",
+"../輸出/成品/分身_殘影影片.mp4": "media/efd0a8cd505f.mp4",
+"../輸出/成品/換背景_拆解影片.mp4": "media/87a3c5f6555c.mp4",
+"../輸出/成品/換背景_立體錯覺影片.mp4": "media/7c03cc1551c1.mp4",
+"../輸出/成品/車輪倒轉_拆解影片.mp4": "media/5b8f24da94a0.mp4",
+"../輸出/成品/車輪倒轉_曝光影片.mp4": "media/0d535523e42c.mp4",
+"../輸出/成品/車輪倒轉_曝光曲線.png": "media/b26ddada5056.png",
+"../輸出/成品/車輪倒轉_果凍效應影片.mp4": "media/589c9292d86d.mp4",
+"素材/demo_page.png": "media/b5c27ea1234f.png",
+"素材/成果_Emoji鏡子.mp4": "media/0d608713277e.mp4",
+"素材/成果_分身.mp4": "media/10fbe203f866.mp4",
+"素材/成果_換背景.mp4": "media/667d49475035.mp4",
+"素材/成果_車輪倒轉.mp4": "media/8b4050a58ffe.mp4"
+};
+</script>
+<script>
+// 先等字型載完再跑簡報程式（第 13、14 頁的字畫在貼圖上）；8 秒還沒載完就照樣開始
+(function () {
+  var files = ["notes.js", "vendor/three.iife.js", "js/core.js", "js/world.js", "js/post.js", "js/media.js", "js/studio.js", "js/set.js", "js/hud.js", "js/steps.js", "js/deck.js"];
+  var fams = ["Noto Sans TC", "Noto Serif TC"];
+  var started = false;
+  function run() {
+    if (started) return; started = true;
+    files.forEach(function (f) { var s = document.createElement('script'); s.src = f; s.async = false; document.body.appendChild(s); });
+  }
+  setTimeout(run, 8000);
+  if (!document.fonts || !document.fonts.load) { run(); return; }
+  Promise.all(fams.map(function (f) { return document.fonts.load('400 32px "' + f + '"', '字Aa'); })).then(run, run);
+})();
+</script>
+</body>
+</html>

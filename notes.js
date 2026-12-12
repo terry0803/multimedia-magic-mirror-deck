@@ -1,308 +1,376 @@
 // 這個檔案是 tools/make_notes.js 從 簡報/talk.js 產生的，不要直接改
 window.DECK_NOTES = {
  "1": {
-  "en": "Good afternoon everyone, I'm 林廷叡. My final project is Design and Implementation of Browser-Based Real-Time Video Effects: From Chroma Keying to Temporal Aliasing. For short, I call it the Multimedia Magic Mirror. In class, every method is shown on one clean still image. The moment you run them on live video, every single one breaks. I solved those failures from scratch in the browser, verified independently in Python.",
-  "zh": "各位老師、同學大家好，我是林廷叡。我的期末專題題目是「網頁端即時影片特效之設計與實作：從去背合成到取樣混疊」。簡稱多媒體魔術鏡。上課講義都是用單張靜態圖片講公式。但只要放進真實動態影片即時跑，每一招都會當場壞掉。我不用外部視覺套件，親手在瀏覽器解決這些問題，並以 Python 獨立驗證。",
+  "en": "Good afternoon, everyone. I'm 林廷叡. My project is about real-time video effects in a web browser. In class, we learned many methods with still pictures. But real video moves, and some methods stop working well. This project makes four effects work on live video.",
+  "zh": "大家午安，我是林廷叡。我的專題是在網頁瀏覽器裡做即時的影片特效。上課的時候，很多方法都是用靜態的圖片學的。可是真的影片會動，有些方法就沒那麼好用了。這個專題讓四個特效可以在即時的影片上執行。",
   "qa": []
  },
  "2": {
-  "en": "Here are the four effects running across this virtual studio. Chroma keying replaces the green screen automatically, and adds split-depth 3D. Temporal clones show the same person at three moments, plus a fading trail and time warp. The emoji mirror builds a 256-emoji mosaic, plus our EMJ2 streaming video codec. And wagon-wheel aliasing predicts backwards spin for any wheel, plus two real-camera shutter models. After each effect, I will also show a short browser recording of its interactive controls.",
-  "zh": "先快速看過這四個特效。自動綠幕去背可以即時換背景，還加上立體錯覺。時間分身讓同一個人同時出現三個時間點，再延伸出殘影跟時間扭曲。Emoji 鏡子把影片即時拼成 256 色馬賽克，還附帶自製的 EMJ2 視訊編碼器。車輪倒轉能預測任意輻條的倒轉現象，並模擬兩種真實相機快門效應。每個特效後面我都會穿插一段十幾秒的瀏覽器實作錄影，直接看即時操作效果。",
+  "en": "There are four effects, each in its own corner of this room. First, chroma keying. It removes the green screen and adds a new background. Second, temporal clones. The same person appears at three moments. Third, the emoji mirror. It rebuilds the video with 256 emoji. Fourth, the wagon wheel. A fast wheel can look like it turns backwards. The pixel work runs in JavaScript, with no outside vision library.",
+  "zh": "一共有四個特效，各在這個房間的一個角落。第一個是綠幕去背，把綠幕拿掉，換上新的背景。第二個是時間分身，同一個人同時出現在三個時間點。第三個是 Emoji 鏡子，用 256 個 emoji 把影片重新拼出來。第四個是車輪倒轉，轉得快的輪子看起來會像在倒轉。像素的計算都用 JavaScript，沒有用外部的影像套件。",
   "qa": [
    {
-    "en": "If asked how one frame is made: JavaScript reads each pixel's RGBA values, computes the effect, and writes back to the HTML5 Canvas. The browser only decodes video and draws emoji glyphs.",
-    "zh": "如果被問一格畫面怎麼做：JavaScript 讀出每個像素的 RGBA，逐像素算完再寫回 HTML5 Canvas，瀏覽器只負責影片解碼跟畫 Emoji。"
+    "en": "The browser decodes and resizes the video, and draws the emoji, lines and text. The effect math for each pixel is the JavaScript of this project.",
+    "zh": "瀏覽器負責解碼和縮小影片，畫 emoji、線條和文字；每個像素的特效計算是這個專題的 JavaScript。"
    },
    {
-    "en": "Plugged in on this laptop, chroma keying takes 17.4 ms per frame; on battery it slows to 78 ms due to CPU throttling.",
-    "zh": "插電時去背加合成每格約 17.4 毫秒，用電池因降頻會掉到 78 毫秒。"
+    "en": "Plugged in, chroma keying takes 17.4 milliseconds per frame. On battery, with other programs running, it was 78.",
+    "zh": "插電時去背每個畫格 17.4 毫秒；用電池、背景又開著別的程式時量到 78 毫秒。"
    },
    {
-    "en": "Lecture mapping: concepts build on Chapters 2, 3, 5, 6, and 10 (sampling, layers, compositing, colour models, and temporal video) plus Syllabus slide 7 (arithmetic coding). Table 1.2 in the report maps every item.",
-    "zh": "對應講義第 2、3、5、6、10 章及課綱第 7 張算術編碼，報告表 1.2 有完整對照。"
+    "en": "The ideas come from Chapters 2, 3, 5, 6 and 10, and syllabus slide 7. Tables 1.1 and 1.2 in the report list them.",
+    "zh": "用到的觀念來自第 2、3、5、6、10 章和課綱第 7 張，報告的表 1.1、1.2 有列出來。"
    }
   ]
  },
  "3": {
-  "en": "Let's start with chroma keying. This breakdown shows one frame going through six steps. First, the program samples the four corners to find the screen's actual green hue. Then each pixel must pass four checks in HSV and RGB space. Close hue, enough saturation, enough brightness, and green stronger than red and blue. Only pixels passing all four are removed, followed by edge cleanup and compositing.",
-  "zh": "先從綠幕去背開始。這段影片把一格畫面拆成六個步驟。程式先抓畫面四個角，自動算出這塊綠幕真實的色相。接著每個像素都要通過 HSV 跟 RGB 的四個條件。色相要夠近、飽和度跟亮度要夠，而且綠要比紅跟藍多。四個都符合才會挖掉，最後修乾淨邊緣再合成到新背景。",
+  "en": "Let's start with chroma keying. This video shows six steps. First, the program reads the four corners to find the real green. On the color wheel, this green is at 94 degrees, not 120. Then every pixel must pass four checks. The color must be close, strong enough, and bright enough. And green must be bigger than both red and blue. A pixel is removed only when all four checks say yes. Then it cleans the edge and adds the new photo.",
+  "zh": "先從綠幕去背開始。這段影片分成六個步驟。首先，程式看畫面的四個角，找出這塊綠幕真正的綠色。在色相環上，這塊綠是 94 度，不是純綠的 120 度。接著，每個像素都要通過四個條件。顏色要夠接近、夠飽和、夠亮。而且綠色要比紅色和藍色都多。四個條件都符合，這個像素才會被挖掉。最後把邊緣修乾淨，換上新的照片。",
   "qa": [
    {
-    "en": "Lecture link: HSV colour space is from Chapter 6; alpha compositing p = αp1 + (1 − α)p2 and 3×3 averaging are from Chapter 5.",
-    "zh": "講義對應：HSV 色彩空間在第六章，Alpha 合成公式 p = αp1 + (1 − α)p2 跟 3×3 平均濾波在第五章。"
+    "en": "The HSV color model is from Chapter 6. Mixing two pictures with a mask, and the 3-by-3 average, are from Chapter 5.",
+    "zh": "HSV 色彩模型在第六章；用遮罩混合兩張圖、3×3 平均在第五章。"
    },
    {
-    "en": "Why HSV instead of YCbCr: HSV separates hue from brightness, keeping unevenly lit green inside one hue band. The fourth gate, G − max(R, B), acts as a chroma-difference check like U/V in Chapter 6, slide 28.",
-    "zh": "為什麼用 HSV 不用 YCbCr：HSV 把色相跟亮度分開，受光不均的綠幕仍會落在同段色相；第四條件 G − max(R, B) 就是色差判斷，跟第六章第 28 張的 U、V 類似。"
+    "en": "HSV keeps hue apart from brightness. So a green screen with uneven light still has one hue.",
+    "zh": "HSV 把色相和亮度分開，所以光線不均勻的綠幕還是同一個色相。"
    },
    {
-    "en": "Chapter 10 link: a per-frame mask is a track matte (slides 47–48), generated automatically here.",
-    "zh": "第十章連結：逐格產生的遮罩就是 track matte（第 47、48 張），這裡全自動生成。"
+    "en": "Chapter 10 calls a mask made for every frame a track matte, on slides 47 and 48.",
+    "zh": "第十章第 47、48 張說，每個畫格都有一張的遮罩叫 track matte。"
    }
   ]
  },
  "4": {
-  "en": "With a clean foreground mask, we can add a split-depth 3D effect. Two white bars sit right between the background photo and the person. When he steps forward or lifts the map, the foreground covers the bars. That occlusion tricks the eye into seeing him step out of the screen. No manual masking — the matte decides it frame by frame.",
-  "zh": "有了乾淨的前景遮罩，就可以順勢加上立體錯覺。把兩條白線夾在背景照片跟人物中間。他往前走或舉起地圖時，前景就會自然蓋住白線。這個前後遮擋關係會讓眼睛覺得他直接走出螢幕。完全不用手動修圖，每一格都由遮罩自動決定。",
+  "en": "With a clean mask of the person, we can add a fun 3D trick. Two white bars sit between the photo and the person. When he lifts the map, he covers the bars. He seems to step out of the screen. The mask decides this in every frame, so no hand editing is needed.",
+  "zh": "有了乾淨的人物遮罩，就可以再加一個好玩的立體效果。兩條白線放在照片和人物的中間。他舉起地圖的時候，就會蓋住白線。看起來就像他從螢幕裡走出來。每個畫格都由遮罩決定，不用手動修圖。",
   "qa": [
    {
-    "en": "Idea source: course resource list (Nov 9), \"Stereoscopic effect with 2 lines.\"",
-    "zh": "靈感來自 11/9 課程補充清單：Stereoscopic effect with 2 lines。"
+    "en": "The idea comes from the course resource list of November 9: Stereoscopic effect with 2 lines.",
+    "zh": "這個點子來自 11/9 的課程補充清單：Stereoscopic effect with 2 lines。"
    },
    {
-    "en": "Drawing the bars on top slices across the subject and flattens the depth. The report compares both orders side by side.",
-    "zh": "白線若畫在最上層會切過人物，立體感就不見了，報告裡有兩種畫法對照圖。"
+    "en": "If the bars are drawn on top of him, they cut across his body, and the 3D look is gone.",
+    "zh": "如果白線畫在人的上面，會切過他的身體，立體感就不見了。"
    }
   ]
  },
  "5": {
-  "en": "Here is a 12-second recording of our browser interface running live. Turning on fixed 120-degree green immediately washes the fjord in green fog. Switching back to auto 94-degree clears it, and scenes or split-depth bars toggle live.",
-  "zh": "這裡直接看一段 12 秒的瀏覽器實作錄影。打開寫死 120 度，整片峽灣瞬間罩上綠霧。切回自動 94 度立刻清澈，換背景跟立體錯覺白線也能即時切換。",
+  "en": "This is a 12-second recording of the web page. With the fixed 120-degree green, a green fog covers the scene. With the automatic 94 degrees, the fog is gone. The background and the bars also change live.",
+  "zh": "這是一段 12 秒的網頁操作錄影。用寫死的 120 度綠色，整個畫面蓋上一層綠霧。換成自動找到的 94 度，綠霧就不見了。背景和白線也都可以即時切換。",
   "qa": [
    {
-    "en": "Top right readout shows real per-frame computation time in milliseconds (~17 ms on AC power).",
-    "zh": "右上角即時顯示單格運算毫秒數（插電約 17 毫秒）。"
+    "en": "The number at the top right is the time for each frame. In this recording it reads about 45 milliseconds.",
+    "zh": "右上角的數字是每個畫格花的時間，這段錄影大約是 45 毫秒。"
+   },
+   {
+    "en": "The recording was made frame by frame by a script. Plugged in, the keying step alone takes 17.4 milliseconds.",
+    "zh": "這段錄影是程式一格一格錄的；插電時單獨量去背是 17.4 毫秒。"
    }
   ]
  },
  "6": {
-  "en": "Look at the comparison: hard-coding fixed 120-degree green leaves a 45-percent veil over the sky. Sampling the four corners calibrates the real 94-degree backdrop automatically — zero sliders needed. Real screens are never pure green, and dark hair has noisy hue in HSV space. Combining all four checks avoids ~2,400 false holes per frame, running live in 17 ms.",
-  "zh": "看這組對照圖：未校準寫死純綠 120 度，整片天空會罩上一層 45% 的綠霧。我改成從四角自動抓真實的 94 度背景色相，換影片完全不用拉滑桿。而且深色頭髮在低飽和下色相雜訊很多，只看色相容易破洞。四個條件同時把關，每格少掉約 2,400 個誤挖破洞，即時跑只要約 17 毫秒。",
+  "en": "So what is new here? The left picture uses pure green, 120 degrees. About 45 percent of the green stays, like a fog over the new photo. On the right, the corners set the color, so the fog is gone. Checking hue alone would cut about 2,400 extra pixels per frame. The four checks keep them.",
+  "zh": "那這裡有什麼不一樣？左邊這張用的是純綠的 120 度。大約 45% 的綠色留了下來，像一層霧蓋在新照片上。右邊用四個角找顏色，綠霧就不見了。只看色相的話，每個畫格會多挖掉大約 2,400 個像素。四個條件一起判斷，就能保住它們。",
   "qa": [
    {
-    "en": "Exact numbers: screen hue is 94° (not 120° pure green). Hue alone cuts ~2,400 extra pixels per frame inside hair and shadows.",
-    "zh": "具體數據：這支影片綠幕色相是 94 度（不是純綠 120 度）；只看色相每格會多誤刪約 2,400 個像素。"
+    "en": "Dark hair is the hard part, because its color is noisy.",
+    "zh": "深色頭髮最難處理，因為它的顏色很雜。"
    },
    {
-    "en": "Edge pipeline: 1-px erosion, 3×3 box blur, and green capped at the average of red and blue along the boundary.",
-    "zh": "邊緣處理：遮罩縮 1 像素、3×3 平均柔化，邊緣處將綠色壓到不超過紅藍平均。"
+    "en": "Plugged in, removing the green takes about 17 milliseconds per frame.",
+    "zh": "插電時去背每個畫格大約 17 毫秒。"
    },
    {
-    "en": "Scope vs. deep matting: fixed HSV/RGB gates assume a saturated green screen and cannot resolve sub-pixel hair strands; deep neural matting is noted in Section 8.2 as future work.",
-    "zh": "邊界與深度摳圖對照：四條件色鍵假設均勻綠幕，無法單獨分離極細髮絲，報告 8.2 節已將輕量級神經網路去背列為未來延伸。"
+    "en": "Most of those 2,400 pixels are on his outline. Only 173 to 374 of them are holes inside the body.",
+    "zh": "這 2,400 個像素大多在輪廓邊緣，身體裡面的破洞只有 173 到 374 個。"
+   },
+   {
+    "en": "The edge is cleaned in three steps: shrink the mask by 1 pixel, average 3 by 3, and lower the green at the edge.",
+    "zh": "邊緣分三步處理：遮罩縮 1 個像素、3×3 平均、再把邊緣的綠色壓低。"
+   },
+   {
+    "en": "Very thin hair is still hard. A neural network for matting is listed as future work in Section 8.2.",
+    "zh": "很細的頭髮還是不好處理，報告 8.2 節把神經網路去背列為之後可以做的事。"
    }
   ]
  },
  "7": {
-  "en": "Second effect: temporal clones. All three players are the same person from three moments in time. The program buffers the last 29 pre-keyed frames in a rolling ring buffer. It composites him now, 0.6 seconds ago, and 1.2 seconds ago — oldest first.",
-  "zh": "第二個特效是時間分身。畫面上三位其實是同一個人，來自三個不同時間點。程式會把最近 29 格去背好的畫面存在環狀緩衝區裡。同時畫出現在、0.6 秒前跟 1.2 秒前的他，由舊到新疊加讓現在留在最前面。",
+  "en": "The second effect is temporal clones. These three players are the same person, at three moments. The program keeps the last 29 frames in memory. It draws him now, 0.6 seconds ago, and 1.2 seconds ago. The oldest is drawn first, so the newest stays in front. Each copy shrinks to 75 percent, so all three fit.",
+  "zh": "第二個特效是時間分身。這三個球員其實是同一個人，在三個不同的時間點。程式把最近 29 個畫格存在記憶體裡。它同時畫出現在、0.6 秒前和 1.2 秒前的他。最舊的先畫，所以最新的會留在最前面。每個分身縮小成 75%，三個人才放得下。",
   "qa": [
    {
-    "en": "Each clone scales to 75% via inverse mapping + bilinear interpolation (Chapter 5), shifted ±203 pixels.",
-    "zh": "每個分身用第五章反向對應加雙線性內插縮成 75%，左右各偏移 203 像素。"
+    "en": "Shrinking uses inverse mapping and bilinear interpolation from Chapter 5. The two copies move 203 pixels to the left and right.",
+    "zh": "縮小用的是第五章的反向對應和雙線性內插，兩個分身各往左右移 203 像素。"
    }
   ]
  },
  "8": {
-  "en": "Building on that ring-buffer design, I added two temporal extensions. First is a fading motion trail: five copies layered with rising opacity. Unlike motion blur, every pose stays sharp, making fast hand motion easy to trace.",
-  "zh": "沿用這個環狀緩衝架構，我再延伸出兩個時間特效。第一個是漸淡殘影，把五個時間點由淡到濃疊在原位。跟一般動態模糊不同，每個動作都清清楚楚，手部軌跡一目了然。",
+  "en": "The same memory gives two more effects. The first is a fading trail. Five poses are stacked, from light to dark. Each pose stays sharp, so his hands are easy to follow.",
+  "zh": "同一塊記憶體還能做出兩個效果。第一個是漸淡殘影。五個動作疊在一起，從淡到濃。每個動作都很清楚，很容易看出他的手怎麼動。",
   "qa": [
    {
-    "en": "Opacities are 0.2, 0.35, 0.5, 0.7, and 1.0, spaced 5 frames apart at 24 fps.",
-    "zh": "五層不透明度為 0.2、0.35、0.5、0.7、1.0，在 24 fps 下各隔 5 格。"
+    "en": "The five layers have opacity 0.2, 0.35, 0.5, 0.7 and 1.0, five frames apart.",
+    "zh": "五層的不透明度是 0.2、0.35、0.5、0.7、1.0，每層隔 5 個畫格。"
    },
    {
-    "en": "Lecture link: layer transparency and alpha compositing from Chapter 3.",
-    "zh": "對應講義第三章的圖層透明度與疊合。"
+    "en": "Layers and transparency are from Chapter 3.",
+    "zh": "圖層和透明度是第三章的內容。"
    }
   ]
  },
  "9": {
-  "en": "Second is a slit-scan time warp. The top row shows the present, while the bottom row shows one second ago. When the dancer moves, his body bends like rubber. Each row blends two neighbouring frames so the curve stays smooth.",
-  "zh": "第二個是逐列時間扭曲。畫面最上面是現在，越往下時間越舊，最下面是一秒前。人物一動，身體上下對應不同時間點，看起來就像橡皮一樣彎掉。每一列都對相鄰兩格做線性內插，彎曲邊緣才不會一階一階的。",
+  "en": "The second is a time warp. The top row shows now. The bottom row shows one second ago. So when he moves, his body bends like rubber. Each row mixes two nearby frames, so the bend looks smooth.",
+  "zh": "第二個是時間扭曲。最上面一列是現在，最下面一列是一秒前。所以他一動，身體就像橡皮一樣彎掉。每一列都混合相鄰的兩個畫格，彎的地方才會順。",
   "qa": [
    {
-    "en": "Python verification recomputed all 540 rows (1,555,200 pixel values) with zero mismatch.",
-    "zh": "Python 從儲存資料逐列重算全部 540 列、155 萬個數值，跟網頁完全一致。"
+    "en": "Python recomputed all 540 rows, more than 1.5 million values, and none were different.",
+    "zh": "Python 重算了全部 540 列、超過 150 萬個數值，沒有一個不一樣。"
    },
    {
-    "en": "Closest lecture concept: interlaced scanning in Chapter 10; row blending is 1D linear interpolation in time.",
-    "zh": "講義最接近的是第十章交錯掃描，逐列混合則是時間軸上的一維線性內插。"
+    "en": "The closest idea in the lectures is interlaced scanning in Chapter 10.",
+    "zh": "講義裡最接近的是第十章的交錯掃描。"
    }
   ]
  },
  "10": {
-  "en": "Watch this 13-second recording of our browser interface. Dragging the time offset slider spreads the three poses further apart. Switching to time warp lets us toggle rows, radial rings, and spacetime ripples live.",
-  "zh": "接著看這段 13 秒的時間分身介面實作錄影。拉大時間間隔滑桿，三個分身的動作立刻拉開。切到時間扭曲後，還能即時切換逐列、同心圓擴散與時空水波。",
+  "en": "This 13-second recording shows the controls. Moving the time slider spreads the three clones apart. The time warp also has a ring pattern and a ripple pattern.",
+  "zh": "這段 13 秒的錄影是操作的畫面。拉動時間滑桿，三個分身就拉開了。時間扭曲還有同心圓和水波兩種樣子。",
   "qa": [
    {
-    "en": "Radial maps time by distance from the frame center; Ripple applies a sinusoidal radial time wave.",
-    "zh": "Radial 依距畫面中心距離取樣時間；Ripple 以正弦同心波交替現在與 1 秒前。"
+    "en": "In the ring pattern, the time depends on the distance from the center. The ripple pattern uses a wave instead.",
+    "zh": "同心圓是看離中心多遠來決定時間，水波則是用一圈一圈的波來決定。"
+   },
+   {
+    "en": "The Python check covers the row pattern only.",
+    "zh": "Python 只核對了逐列的那一種。"
    }
   ]
  },
  "11": {
-  "en": "Look at the naive version: stacking full-size copies clips both shoulders off the frame. My pre-scan measures clip bounds first so all three clones scale and fit automatically. Trimming the ring buffer to 29 frames cuts memory from 207 down to 75 megabytes. Fading trail reuses those exact 29 frames with zero extra memory. Time warp uses a separate 1-second ring buffer and blends 540 rows in 2.3 ms.",
-  "zh": "看左邊的直覺做法：直接疊原尺寸，左右分身的肩膀整塊被切掉。我改成先預掃整段活動範圍再自動縮放排版，三個人都完整入鏡。環狀緩衝區壓到剛好 29 格，記憶體從 207 MB 降到約 75 MB。漸淡殘影直接共用這 29 格，完全不佔額外記憶體。時間扭曲另用同架構存 1 秒畫格，混合全 540 列只要 2.3 毫秒。",
+  "en": "So what is new here? On the left, simple full-size copies cut off his shoulders. The program scans the whole clip first, then sets the size and place. Now all three fit. The memory holds only 29 frames, about 75 megabytes instead of 207. The fading trail shares that memory for free. The time warp mixes one second of frames in 2.3 milliseconds.",
+  "zh": "那這裡有什麼不一樣？左邊直接疊原尺寸，肩膀就被切掉了。程式先掃過整段影片，再決定大小和位置。這樣三個人都放得進來。記憶體只存 29 個畫格，大約 75 MB，原本要 207 MB。漸淡殘影共用這塊記憶體，不用多花。時間扭曲混合一秒的畫格，只要 2.3 毫秒。",
   "qa": [
    {
-    "en": "First prototype buffered 50 frames (207 MB) and clipped left/right clones by 53 and 64 pixels.",
-    "zh": "第一版存 50 格吃掉 207 MB，左右分身還分別被切掉 53 跟 64 像素。"
+    "en": "The first version kept 50 frames and used 207 megabytes. Keeping 29 frames and storing the mask in 8 bits brings it to 75.",
+    "zh": "第一版存 50 個畫格、用掉 207 MB；改成存 29 個，遮罩改用 8 位元整數，就降到 75 MB。"
    },
    {
-    "en": "Ring-buffered video compositing is not in the lectures — added specifically for this project.",
-    "zh": "環狀畫格緩衝講義沒教，是本專題自己設計的架構。"
+    "en": "In the first version, the side copies lost 53 and 64 pixels at the shoulders.",
+    "zh": "第一版左右兩個分身的肩膀，分別被切掉 53 和 64 個像素。"
+   },
+   {
+    "en": "This ring-buffer design is not in the lectures. It was added for this project.",
+    "zh": "這種環狀緩衝的設計講義沒有教，是這個專題加的。"
    }
   ]
  },
  "12": {
-  "en": "Third effect: the live emoji mirror. Each frame splits into small square cells, keeping one average colour per cell. Each cell maps to our 256-emoji palette using error diffusion to preserve skin and sand. A full 960-by-540 frame shrinks to just 1,296 single-byte indices.",
-  "zh": "第三個特效是即時 Emoji 鏡子。畫面切成小方格，每格取平均顏色。接著對應到 256 色 Emoji 調色盤，並用誤差擴散保留自然色調。處理完後，一整張 960×540 畫面就只剩 1,296 個 1-byte 編號。",
+  "en": "The third effect is the emoji mirror. The frame is cut into small squares, 20 by 20 pixels. Each square keeps one average color. Then each square gets the closest of 256 emoji. The color error goes to the next squares, so skin and sand look right. In the end, one frame is only 1,296 small numbers, one byte each.",
+  "zh": "第三個特效是 Emoji 鏡子。畫面切成 20×20 像素的小方格。每個方格只留一個平均顏色。接著每個方格換成 256 個 emoji 裡最接近的那一個。顏色的誤差會傳給旁邊的方格，皮膚和沙灘的顏色才會對。最後，一個畫格只剩 1,296 個編號，每個一個位元組。",
   "qa": [
    {
-    "en": "At 20-px cells, raw frame data drops from 1,555,200 bytes to 1,296 bytes plus the palette.",
-    "zh": "20 像素方格下，資料量從 155 萬位元組降到 1,296 位元組加一份調色盤。"
+    "en": "Before, one frame was 1,555,200 bytes. Now it is 1,296 bytes plus the emoji list.",
+    "zh": "原本一個畫格是 1,555,200 個位元組，現在只要 1,296 個，再加一份 emoji 清單。"
    },
    {
-    "en": "Lecture link: indexed colour (Chapter 6) and vector quantization (Chapter 10, slide 32), with the 256 emoji as the codebook.",
-    "zh": "對應第六章索引色與第十章第 32 張向量量化，256 個 Emoji 就是碼本。"
+    "en": "This is indexed color from Chapter 6 and vector quantization from Chapter 10, slide 32. The 256 emoji are the codebook.",
+    "zh": "這就是第六章的索引色和第十章第 32 張的向量量化，256 個 emoji 就是碼本。"
    },
    {
-    "en": "Block averaging acts as a box low-pass pre-filter, reducing spatial aliasing.",
-    "zh": "每格先平均等於取樣前低通濾波，能降低空間混疊。"
+    "en": "Passing the error to the neighbors is called error diffusion, or Floyd–Steinberg dithering.",
+    "zh": "把誤差傳給鄰居叫誤差擴散，也就是 Floyd–Steinberg 抖動。"
    }
   ]
  },
  "13": {
-  "en": "Since each frame is a tiny index grid, I built a streaming codec — EMJ2. My first RLE-plus-Huffman version hit 4.45 KB/s, beating zlib, but still trailed frame-order xz. EMJ2 uses 30-bit arithmetic coding and a 32-context 2D change mask. It adds an 8-neighbour exact-match cascade plus global and 6-by-3 motion compensation. It hits 3.81 KB/s — beating frame-order xz on all three static clips at 0.11 ms. An independent pure-Python decoder verifies all 23 unique bitstreams bit for bit.",
-  "zh": "既然每格只是一張小編號表，我設計了一套時空脈絡視訊編碼器 EMJ2。第一版 RLE 加 Huffman 壓到 4.45 KB/s，贏了 zlib，但還輸畫格順序的 xz。EMJ2 改用 30 位元算術編碼與 32 脈絡二維變動遮罩。再加上 8 鄰居精確預測，以及全域與 6×3 區塊運動補償。最終壓到每秒 3.81 KB，三段靜止背景全勝畫格順序 xz，編碼只要 0.11 毫秒。獨立寫的純 Python 解碼器逐位元核對了全部 23 份獨立位元流，完全零誤差。",
+  "en": "Each frame is now a small table of numbers. So the project adds a codec: EMJ2. A codec packs video into fewer bytes. EMJ2 only sends the squares that changed. They are the red boxes. It guesses each change from its neighbors and from older frames. On the dance clip, it needs 3.81 kilobytes per second. xz is a strong zip tool. We give it the same frames, in order. EMJ2 is still 7.8 percent smaller. A separate Python program decodes all 23 test files. They match bit for bit.",
+  "zh": "現在每個畫格只是一張小小的編號表。所以這個專題再加一個編碼器：EMJ2。編碼器就是把影片壓成更少的位元組。EMJ2 只送有改變的方格，也就是這些紅框。它從旁邊的方格和之前的畫格，去猜每一個改變。在跳舞的影片上，它每秒只要 3.81 KB。xz 是很強的壓縮工具，我們給它同樣的畫格，照順序壓。EMJ2 還是小了 7.8%。另外一支 Python 程式解開全部 23 個測試檔，每個位元都一樣。",
   "qa": [
    {
-    "en": "Ablation on 384-frame dancing clip (61 KB): zlib 5.33, bz2 4.91, EMJ1 4.45, frame-order xz -9e 4.13, EMJ2 3.81 KB/s (−7.8% vs xz). Even with 4-second GOP I-frames (GOP=96), EMJ2 is 4.00 KB/s — still beating frame-order xz.",
-    "zh": "384 格跳舞影片消融（61 KB）：zlib 5.33、bz2 4.91、EMJ1 4.45、畫格順序 xz -9e 4.13、EMJ2 3.81 KB/s（省 7.8%）；連每 4 秒插一次關鍵畫格（GOP=96）也只要 4.00 KB/s，依然勝過畫格順序 xz。"
+    "en": "On the dance clip: zlib 5.33, the first version EMJ1 4.45, xz 4.13, and EMJ2 3.81 kilobytes per second.",
+    "zh": "跳舞影片上：zlib 5.33、第一版 EMJ1 4.45、xz 4.13、EMJ2 3.81 KB/s。"
    },
    {
-    "en": "Lecture link: RLE and Huffman (Ch 5, slides 10–11), arithmetic coding (Syllabus, slide 7 Extra Materials), motion compensation and GOP I-pictures (Ch 10, slides 39 & 41).",
-    "zh": "對應第五章第 10～11 張 RLE 與 Huffman、課綱第 7 張算術編碼補充教材，以及第十章第 39、41 張運動補償與 GOP 關鍵畫格。"
+    "en": "With a full key frame every 4 seconds, the dance clip needs 4.00 kilobytes per second, still under xz.",
+    "zh": "每 4 秒插一張完整的關鍵畫格，跳舞影片要 4.00 KB/s，還是比 xz 小。"
+   },
+   {
+    "en": "Encoding the dance clip takes about 0.1 milliseconds per frame.",
+    "zh": "跳舞影片每個畫格的編碼大約 0.1 毫秒。"
+   },
+   {
+    "en": "Run-length and Huffman coding are in Chapter 5. Arithmetic coding is on syllabus slide 7.",
+    "zh": "RLE 和 Huffman 編碼在第五章，算術編碼在課綱第 7 張。"
+   },
+   {
+    "en": "Motion compensation and key frames are in Chapter 10, slides 39 and 41.",
+    "zh": "運動補償和關鍵畫格在第十章第 39、41 張。"
    }
   ]
  },
  "14": {
-  "en": "Here are the full four-clip benchmarks, rate–distortion curves, and ablation steps. Across all three static clips, EMJ2 beats frame-order xz by 2.4 to 7.8 percent. On synthetic panning, EMJ2 cuts EMJ1 31 percent, including 7.9 percent net from motion vectors. For every lossy threshold from 4 to 32, EMJ2 beats EMJ1 on both axes. One counterintuitive finding: standard DPCM differencing worsens entropy from 5.64 to 6.90 bits. Subtracting hue-grouped indices scatters jumps across 255 values, so EMJ2 uses exact-match prediction instead. We also note honest limits: panning drops across rows 0 to 4, and offline transposed xz hits 3.55 KB/s.",
-  "zh": "這張圖整理了完整的四段影片實測、率失真曲線與消融階梯。三段靜止背景實拍影片上，EMJ2 全面勝過畫格順序 xz 2.4% 到 7.8%。合成運鏡上，EMJ2 比 EMJ1 省下 31%，其中運動補償單獨淨省 7.9%。在所有有損門檻 4 到 32，EMJ2 在位元率跟遠看誤差兩軸都嚴格領先 EMJ1。我們還發現一個反直覺現象：標準索引相減 DPCM 反而讓熵從 5.64 惡化到 6.90 位元。因為色相分組索引相減會把跳距打散成 255 種值，所以改採 8 鄰居精確命中。我們也誠實列出邊界：合成運鏡一致率沿第 0 到第 4 列遞減，整段轉置離線 xz 可達 3.55 KB/s。",
+  "en": "This chart tests EMJ2 on four clips. On the three clips with a still background, EMJ2 is 2.4 to 7.8 percent smaller. When the camera moves, xz is still smaller: 10 against 13 kilobytes per second. One surprise: sending only the difference made the data bigger. The emoji numbers jump a lot, so their differences are messy. So EMJ2 copies an exact match from a neighbor instead.",
+  "zh": "這張圖用四段影片來測 EMJ2。背景不動的三段影片，EMJ2 都比 xz 小 2.4% 到 7.8%。鏡頭在移動的那一段，xz 還是比較小：10 對 13 KB/s。一個意外的發現：只送差值，資料反而變大。emoji 的編號跳得很大，相減之後反而更亂。所以 EMJ2 改成直接沿用鄰居一模一樣的編號。",
   "qa": [
    {
-    "en": "Offline time-major (cell-major) baseline: buffering the whole video and transposing bytes into cell-major order lets xz -9e reach 3.55, 4.64, 3.25, and 9.23 KB/s (6.8%–29.0% smaller than streaming EMJ2; i.e., EMJ2 is 7.3%–40.9% larger). That requires buffering the entire video first, whereas EMJ2 compresses strictly one causal frame at a time.",
-    "zh": "離線時間優先轉置基準：整段拍完再轉置給 xz -9e 可達 3.55、4.64、3.25、9.23 KB/s（比即時 EMJ2 小 6.8%～29.0%，亦即 EMJ2 較其大 7.3%～40.9%），但 EMJ2 是逐格即時串流。"
+    "en": "On the moving clip, EMJ2 is 31 percent smaller than the first version, EMJ1.",
+    "zh": "在移動的那一段，EMJ2 比第一版 EMJ1 小 31%。"
    },
    {
-    "en": "DPCM empirical proof (dpcm_audit across 65,605 changed cells): raw indices use 145 symbols (top-10 cover 46.7%, H = 5.643 bits), while cur−prev mod 256 scatters across 255 symbols (median jump 42, top-10 drops to 26.7%, H = 6.904 bits, 46.28 → 56.62 KB). 8-neighbour exact matches hit 50.0% without MC (48.2% with MC); on misses, ref >> 6 selects 4 coarse grey/hue index bands.",
-    "zh": "DPCM 實測證據（dpcm_audit 65,605 格）：原始索引佔 145 符號（前 10 佔 46.7%、熵 5.643 位元），相減分散成 255 差值（中位跳距 42、前 10 掉至 26.7%、熵 6.904 位元、46.28 → 56.62 KB）；8 鄰居命中率 50.0%（開 MC 48.2%），未命中以 ref >> 6 分 4 區段索引模型。"
+    "en": "On the moving clip, turning on motion compensation saves another 7.9 percent compared with turning it off.",
+    "zh": "在移動的那一段，開運動補償比不開再省 7.9%。"
    },
    {
-    "en": "Synthetic pan top-5 rows (panning_top5): row 0 is completely unobstructed (0% fg, 95.3% match), while rows 1–4 contain 2.6%–19.3% foreground cells combined with 2D Floyd–Steinberg error propagation, dropping match to 53.6% on row 4 (72.2% avg). MC evaluates global search on all 239 frames, adopting 195 global pans and 4,622/17,106 blocks.",
-    "zh": "合成運鏡頂部五列（panning_top5）：僅第 0 列完全無遮擋（0% 前景、95.3% 一致），第 1～4 列含 2.6%～19.3% 前景且疊加 2D 誤差擴散，一致率遞減至第 4 列 53.6%（五列均 72.2%）。全 239 格執行全域搜尋、採納 195 次全域平移與 4,622/17,106 區塊。"
+    "en": "If xz can read the whole video first and reorder it, the dance clip gets 3.55 kilobytes per second. EMJ2 must send one frame at a time.",
+    "zh": "如果 xz 可以先讀完整段影片再重新排列，跳舞影片可以到 3.55 KB/s；EMJ2 必須一個畫格一個畫格送。"
+   },
+   {
+    "en": "With lossy settings from 4 to 32, EMJ2 is both smaller and closer in color than the first version.",
+    "zh": "有損門檻從 4 到 32，EMJ2 都比第一版更小，遠看的顏色誤差也更小。"
+   },
+   {
+    "en": "The difference trick raised the bits per number from 5.64 to 6.90.",
+    "zh": "相減的做法讓每個編號從 5.64 位元變成 6.90 位元。"
    }
   ]
  },
  "15": {
-  "en": "Now watch a 17-second browser recording testing flicker and packet loss. With caching on, red boxes hug only the dancer — zero on sand. Switching to Re-dither makes the whole sky explode in flickering red boxes. Next, live side-by-side EMJ2 encodes and decodes at ~4 KB/s with zero error. Click Drop 1 frame: arithmetic state desyncs and corrupts the receiver immediately. Click Send I-Frame: one key frame restores zero-error sync on the very next frame!",
-  "zh": "接下來看 17 秒的實作錄影，直接測試閃爍與網路掉包。開啟快取時，差異紅框只安靜鎖在舞者身上，海灘零紅框。一換成全畫面重算，整片天空跟海灘立刻炸出狂閃紅框。接著開啟 EMJ2 雙畫面即時編解碼，穩定約 4 KB/s、零誤差。按下 Drop 1 frame 丟掉一格封包，算術編碼立刻錯位、右側畫面大面積崩壞。按下 Send I-Frame 補送關鍵畫格，下一格瞬間歸零復原——這就是 GOP 的功用！",
+  "en": "This 17-second recording tests flicker and lost data. With caching on, the red boxes stay on the dancer. With full re-dithering, the still background on his right and below starts to flicker. Next, the page encodes and decodes EMJ2 side by side. Dropping one frame breaks the picture on the right. Sending one key frame, a full picture, fixes it on the next frame.",
+  "zh": "這段 17 秒的錄影測試閃爍和資料遺失。開啟快取時，紅框只留在舞者身上。改成每格全部重算，他右邊和下方不動的背景就開始閃。接著網頁左右兩邊同時編碼和解碼 EMJ2。丟掉一個畫格，右邊的畫面就壞掉了。補送一張完整的關鍵畫格，下一格就恢復了。",
   "qa": [
    {
-    "en": "Deterministic drop simulation (drop_sim on emj2_gop_96.emj2): dropping P-frame 50 corrupts 18.6% of cells on frame 51 and 49.5% after 1 s (frame 74), then resets to 0.0% at key frame 96.",
-    "zh": "可重現單格掉包模擬（drop_sim）：丟棄第 50 格 P-Frame 後，第 51 格錯 18.6%、1 秒後第 74 格擴散至 49.5%，第 96 格關鍵畫格瞬間歸零 0.0%。"
+    "en": "In a test file with a key frame every 4 seconds, dropping frame 50 breaks 18.6 percent of the squares, 49.5 percent one second later, and 0 at the next key frame.",
+    "zh": "在每 4 秒一張關鍵畫格的測試檔裡，丟掉第 50 格之後，下一格錯 18.6%，一秒後錯 49.5%，到下一張關鍵畫格就歸零。"
+   },
+   {
+    "en": "The web page sends a key frame only when you press the button. Sending one on a timer is called a GOP.",
+    "zh": "網頁上要按按鈕才會補送關鍵畫格；固定時間自動送就叫 GOP。"
    }
   ]
  },
  "16": {
-  "en": "Unlike static photo mosaics, this runs live at 24 fps in under 7 ms. Picking 256 maximally spread emoji from 2,184 candidates cuts colour error from 36.4 to 11.5. Look at those 261 red boxes flashing across the sky at 6 seconds without caching. Caching the static background once drops flickering background cells straight to zero.",
-  "zh": "一般照片馬賽克多半是靜態圖，這裡即時跑每秒 24 格，每格不到 7 毫秒。從 2,184 個候選挑出色彩最分散的 256 個，平均色差從 36.4 降到 11.5。看左邊那張：第 6 秒時如果每格全畫面重算抖動，靜止天空會閃爍 261 個紅框。把不動的背景只算一次並快取，右邊背景閃爍格數直接歸零。",
+  "en": "So what is new here? Most photo mosaics are still. This one runs live, 24 frames per second. Each emoji is tried on a black and a white background. That gives 2,184 choices, and the program picks 256 that are far apart. The color error drops from 36.4 to 11.5. Without caching, 261 background squares flash at 6 seconds. With caching, the still background does not flash at all.",
+  "zh": "那這裡有什麼不一樣？一般的照片馬賽克是靜態的，這個是每秒 24 格即時跑。每個 emoji 都放在黑底和白底上試。這樣有 2,184 個選擇，程式挑出 256 個彼此差最遠的。顏色誤差從 36.4 降到 11.5。沒有快取的話，第 6 秒有 261 個背景方格在閃。有快取的話，不動的背景完全不會閃。",
   "qa": [
    {
-    "en": "Floyd–Steinberg error diffusion cuts far-away perceptual error from 6.70 to 3.06; the 8-frame flicker average drops from 238 to 0 (261 on the single 6.0 s frame shown).",
-    "zh": "誤差擴散讓遠看視覺色差從 6.70 降到 3.06；八格平均背景閃爍由 238 歸零（圖示第 6 秒單格為 261）。"
+    "en": "The emoji step takes only 1.5 to 6.8 milliseconds per frame. Removing the green comes before it.",
+    "zh": "光是 Emoji 這一步，每個畫格只要 1.5 到 6.8 毫秒；去背在它前面另外算。"
    },
    {
-    "en": "Why not Chapter 6 ordered dot dithering (slide 21)? I tested it: zero flicker, but it only adjusts luminance, leaving the sand pinkish (error 5.63 vs 3.06, Table 5.2).",
-    "zh": "為什麼不用第六章第 21 張的點圖樣抖動：實測不會閃，但它只調亮度，沙灘還是偏粉紫，誤差 5.63 遠遜於誤差擴散的 3.06（表 5.2）。"
+    "en": "36.4 is the palette with black backgrounds only. Using black and white brings it to 11.5.",
+    "zh": "36.4 是只有黑底的調色盤，黑底白底一起用才降到 11.5。"
    },
    {
-    "en": "verify_dither.py independently matches every cell index in Python.",
-    "zh": "verify_dither.py 在 Python 重算誤差擴散，每格編號完全吻合。"
+    "en": "Dithering lowers the far-away color error from 6.70 to 3.06. Over 8 frames, background flicker drops from 238 to 0.",
+    "zh": "抖動讓遠看的顏色誤差從 6.70 降到 3.06；8 個畫格平均，背景閃爍從 238 降到 0。"
+   },
+   {
+    "en": "Ordered dithering from Chapter 6 also does not flicker, but the sand turns pink. Its error is 5.63.",
+    "zh": "第六章的點圖樣抖動也不會閃，但沙灘會變粉紅色，誤差是 5.63。"
    }
   ]
  },
  "17": {
-  "en": "Last effect: temporal aliasing, known as the wagon-wheel illusion. A 24-fps camera captures discrete snapshots rather than continuous motion. With eight identical spokes, the pattern repeats eight times every revolution. By Nyquist, 24 fps tracks at most 12 repeats — capping true motion at 1.5 rev/s. Any faster, and the wheel slows, reverses at 2 rev/s, or freezes at 3.",
-  "zh": "最後一個特效是時間取樣混疊，也就是車輪倒轉現象。每秒 24 張的相機拍的是離散畫面，不是連續動作。八根一樣的輻條，每轉一圈圖案就會重複八次。照取樣定理，每秒 24 張最多跟得上每秒 12 次重複，所以轉速得低於每秒 1.5 圈才看得對。再快就會看起來變慢、每秒 2 圈倒轉，每秒 3 圈甚至直接停住。",
+  "en": "The last effect is the wagon wheel. A camera takes 24 separate pictures every second. This wheel has eight spokes that look the same. So the picture repeats eight times in one turn. Chapter 2's sampling rule says: stay under 1.5 turns per second. Faster than that, the wheel seems to slow down, turn backwards, or stop. We call this temporal aliasing.",
+  "zh": "最後一個特效是車輪倒轉。相機每秒拍的是 24 張分開的照片。這個輪子有八根長得一樣的輻條。所以轉一圈，畫面會重複八次。照第二章的取樣定理，它必須低於每秒 1.5 圈。再快的話，輪子看起來會變慢、倒轉，甚至停住。這就叫時間上的混疊。",
   "qa": [
    {
-    "en": "At 2 rev/s, the wheel turns 30° per frame; with 45° spoke spacing, the eye connects to the previous spoke 15° behind, seeing 1 rev/s backwards.",
-    "zh": "每秒 2 圈時兩張間實際順時針轉 30 度，因輻條間距 45 度，眼睛會連到前一根，看起來像倒退 15 度。"
+    "en": "At 2 turns per second, the wheel turns 30 degrees between pictures. The spokes are 45 degrees apart, so the eye sees it move 15 degrees backwards.",
+    "zh": "每秒 2 圈時，兩張照片之間轉了 30 度；輻條之間隔 45 度，所以眼睛看到它倒退 15 度。"
    },
    {
-    "en": "Lecture link: Chapter 2 sampling theorem, Nyquist rate, and aliasing.",
-    "zh": "對應第二章取樣定理、Nyquist 頻率與混疊。"
+    "en": "The sampling theorem, the Nyquist rate and aliasing are in Chapter 2.",
+    "zh": "取樣定理、Nyquist 頻率和混疊都在第二章。"
    }
   ]
  },
  "18": {
-  "en": "Real cameras don't snap instantaneously, so I added two physical shutter models. First is finite exposure: the shutter stays open for 1/24 of a second. Averaging motion across that window acts as a temporal low-pass filter. At 3 rev/s, each spoke sweeps a full gap, blending the wheel into smooth grey.",
-  "zh": "真實相機不是瞬間拍完的，所以我加了兩種物理快門模型。第一種是快門持續打開 1/24 秒的有限曝光。把這段時間的畫面平均起來，就像時間域的低通濾波，高速輻條會糊掉。每秒 3 圈時每根輻條剛好掃完一整個間隔，輪子就糊成一片灰。",
+  "en": "Real cameras do not take a picture in zero time. So the project adds two real camera models. First, the shutter stays open for 1/24 of a second. The moving spokes get blurry. It works like a blur filter in time. At 3 turns per second, the spokes blend into smooth grey.",
+  "zh": "真的相機拍照，不是一瞬間就完成。所以專題加了兩種真實相機的模型。第一種是快門打開 1/24 秒。轉動的輻條會變模糊，就像時間上的模糊濾鏡。每秒 3 圈的時候，輻條會糊成一片灰。",
   "qa": [
    {
-    "en": "Each frame averages 64 sub-frames over 1/24 s. Spoke contrast follows sinc(πx) = sin(πx)/(πx), where x = N × speed × shutter_time.",
-    "zh": "每張平均 1/24 秒內的 64 張子畫格；理論對比遵守 sinc(πx)，其中 x = 輻條數 × 轉速 × 快門時間。"
+    "en": "Each picture averages 64 small pictures taken inside that 1/24 second.",
+    "zh": "每張照片是把那 1/24 秒裡的 64 張小照片平均起來。"
    },
    {
-    "en": "At 1/48 s shutter, contrast returns to 0.64 at 3 rev/s. Mirrors Chapter 5 low-pass blur and Homework Part 3 supersampling.",
-    "zh": "快門縮短到 1/48 秒時，每秒 3 圈對比回到 0.64；對應第五章低通濾波與作業 Part 3 超取樣。"
+    "en": "With a 1/48-second shutter, the contrast at 3 turns per second comes back to 0.64.",
+    "zh": "快門改成 1/48 秒，每秒 3 圈的對比會回到 0.64。"
+   },
+   {
+    "en": "The blur follows the formula sin(πx) divided by πx.",
+    "zh": "模糊的程度照 sin(πx)/(πx) 這個公式。"
    }
   ]
  },
  "19": {
-  "en": "Second is rolling shutter, just like a smartphone CMOS sensor. The sensor scans rows from top to bottom over 1/24 of a second. Because the wheel keeps turning during readout, straight spokes curve visibly. If you've ever filmed a spinning fan on your phone, this is the same physics.",
-  "zh": "第二種是捲動快門，跟手機 CMOS 感光元件一樣。它是在 1/24 秒內由上往下一列一列讀取畫面。讀取期間輪子還在轉，直的輻條就會整個彎掉，也就是果凍效應。用手機拍電風扇看到葉片變彎，就是同樣的原理。",
+  "en": "The second model is a rolling shutter, like most phone cameras. It reads the picture row by row, from top to bottom. The wheel keeps turning while it reads. So the straight spokes look bent. If you film a fan with your phone, you can see the same thing.",
+  "zh": "第二種是捲動快門，大部分手機相機都是這樣。它從上到下，一列一列讀畫面。讀的時候，輪子還在轉。所以直的輻條看起來是彎的。用手機拍電風扇，也會看到一樣的情況。",
   "qa": [
    {
-    "en": "At 5 rev/s, each row rotates 0.139° more; measured across 140 rows within 0.26° of theory (0.1383° vs 0.1389°/row).",
-    "zh": "每秒 5 圈時每往下一列多轉 0.139 度，實測 140 列與理論誤差在 0.26 度內。"
+    "en": "At 5 turns per second, each row turns 0.139 degrees more. Across 140 measured rows, the biggest error is 0.26 degrees.",
+    "zh": "每秒 5 圈時，每往下一列多轉 0.139 度；量了 140 列，最多差 0.26 度。"
    },
    {
-    "en": "Pre-rendering the wheel once and sampling rotated rows cut frame time 16× from 58 ms to 3.6 ms. Closest lecture concept: Chapter 10 interlace.",
-    "zh": "改成預畫小圖再逐列反向取樣後，每格時間從 58 毫秒壓到 3.6 毫秒，快了 16 倍；最接近第十章交錯掃描。"
+    "en": "Drawing the wheel once and reading it row by row made each frame 16 times faster, from 58 to 3.6 milliseconds.",
+    "zh": "先畫好輪子再一列一列取，每個畫格快了 16 倍，從 58 毫秒變 3.6 毫秒。"
    }
   ]
  },
  "20": {
-  "en": "Watch this 14-second browser recording testing the formula live. At 3 rev/s with 8 spokes, the right wheel appears completely frozen. Dragging spokes to 7 creeps backwards, 9 spins forwards, and 8 freezes again. Finally, enabling rolling shutter at 5 rev/s bends the spokes into visible curves.",
-  "zh": "看這段 14 秒的實作錄影，直接驗證公式預測。每秒 3 圈、8 根輻條時，右邊對稱輪看起來完全停住。把輻條拖到 7 根變倒轉、9 根變正轉、8 根再停住，上方預測每次都對。最後切捲動快門配每秒 5 圈，筆直輻條立刻彎成曲線。",
+  "en": "This 14-second recording shows the wheel page. At 3 turns per second with 8 spokes, the wheel looks still. With 7 spokes it turns backwards, and with 9 it turns forwards. The prediction at the top is right each time. Last, a rolling shutter at 5 turns per second bends the spokes.",
+  "zh": "這段 14 秒的錄影是車輪的網頁。每秒 3 圈、8 根輻條的時候，輪子看起來是停住的。改成 7 根就倒轉，改成 9 根就正轉。上面的預測每一次都對。最後打開捲動快門、每秒 5 圈，輻條就彎了。",
   "qa": [
    {
-    "en": "Changing camera fps flips direction too — forward at 22 fps, backwards at 26 fps for 8 spokes at 3 rev/s.",
-    "zh": "調整相機每秒張數也會翻轉方向：8 根輻條每秒 3 圈時，22 fps 順轉、26 fps 倒轉。"
+    "en": "Changing the frame rate also flips it. At 22 frames per second it looks forward, and at 26 it looks backwards.",
+    "zh": "改相機每秒的張數也會反過來：每秒 22 張看起來正轉，26 張看起來倒轉。"
    }
   ]
  },
  "21": {
-  "en": "Textbooks usually illustrate aliasing with a single clock hand. Real wheels have N identical spokes, multiplying the repetition rate by N. My simulator predicts apparent speed and direction live for any spoke count and fps. Look at the curve: all 98 measured circles match the sinc formula with ~0.0046 max error. That confirms real camera physics, not just a visual animation.",
-  "zh": "課本解釋混疊通常只畫一根時鐘指針。真實車輪有 N 根相同輻條，重複頻率放大 N 倍。我的模擬器支援任意輻條數跟每秒格數，能即時預測人眼會看到怎麼轉。看下方曲線：Python 實測 98 個圓圈跟理論 sinc 公式最大誤差約 0.0046。這證實它符合真實相機物理，而不只是視覺動畫。",
+  "en": "So what is new here? Textbooks usually use a clock with one hand. A real wheel has many spokes, so the picture repeats more often. The program predicts what we see, for any spokes and any frame rate. The web page measured the blur at 98 points, and they follow the formula. The biggest error is only 0.0046. For the rolling shutter, the biggest error is 0.26 degrees.",
+  "zh": "那這裡有什麼不一樣？課本通常用只有一根指針的時鐘來講。真的輪子有很多根一樣的輻條，所以畫面重複得更頻繁。程式可以預測我們看到的轉速和方向，輻條幾根、每秒幾張都可以。網頁量了 98 個點的模糊程度，都跟公式一樣。最大的誤差只有 0.0046。捲動快門的最大誤差是 0.26 度。",
   "qa": [
    {
-    "en": "Textbook Figure 2.9 has one hand; generalizing to N-fold symmetry and verifying both shutter models across 98 contrast points and 140 rolling rows in Python grounds the simulation quantitatively.",
-    "zh": "課本 Figure 2.9 只有單指針；推廣到 N 重對稱並以 Python 驗證 98 組對比點與 140 列捲動快門，讓這段模擬有完整定量佐證。"
+    "en": "The 98 points are 49 speeds with two shutters, measured in the browser. Python measured 10 of them again and got the same numbers.",
+    "zh": "98 個點是 49 種轉速乘兩種快門，在網頁上量的；Python 另外重量其中 10 個點，結果一樣。"
+   },
+   {
+    "en": "The textbook's Figure 2.9 has one hand. This project extends it to any number of spokes.",
+    "zh": "課本的 Figure 2.9 只有一根指針，這個專題推廣到任意根輻條。"
+   },
+   {
+    "en": "In the exposure video, two wheels read 0.13 and 0.16, against 0.14 and 0.17 predicted. The video measures its own picture, dark spokes on a light background. The 98-point check uses white spokes on black, so the numbers differ by about 0.01.",
+    "zh": "曝光影片裡有兩個輪子量到 0.13、0.16，預測是 0.14、0.17。影片量的是畫面上淺底深色的輪子，98 點的核對用的是黑底白輪子，所以會差 0.01 左右。"
    }
   ]
  },
  "22": {
-  "en": "To wrap up, here are the four core contributions. Zero-tuning chroma keying with automatic split-depth 3D. Automatic live clones, a shared-buffer trail, and a 1-second time warp. A flicker-free emoji mirror with 3.81 KB/s EMJ2 — beating frame-order xz on static clips. And generalized N-spoke aliasing with two verified real-camera models. Everything runs live in the browser and is independently verified in Python.",
-  "zh": "最後快速回顧四個模組的核心亮點。免調參自動去背，加上遮罩驅動的立體錯覺。自動縮放即時分身、共用緩衝的漸淡殘影，以及 1 秒時間扭曲。零背景閃爍的即時 Emoji 鏡子，附帶 3.81 KB/s EMJ2 編碼器——靜止影片全勝畫格順序 xz。任意輻條倒轉預測，加上兩種經公式驗證的真實快門模擬。全部在瀏覽器即時執行，並由獨立 Python 腳本完成數值核對。",
+  "en": "To finish, here are the four main points. Chroma keying finds the green by itself and adds a 3D trick. Temporal clones fit three people, a trail and a time warp in small memory. The emoji mirror does not flicker. Its codec beats xz when the background is still. The wagon wheel works for any spokes, with two real camera models. All four effects run live in the browser, and Python checks the key numbers.",
+  "zh": "最後整理四個重點。綠幕去背會自己找綠色，還加上立體效果。時間分身用很少的記憶體，做出三個分身、殘影和時間扭曲。Emoji 鏡子不會閃，它的編碼器在背景不動的影片上贏過 xz。車輪倒轉適用任意根輻條，還有兩種真實相機的模型。四個特效都在瀏覽器即時執行，重要的數字都用 Python 核對過。",
   "qa": [
    {
-    "en": "Beyond lectures: lectures cover single-frame basics and high-level video concepts; this project implements per-pixel live video pipelines plus auto-calibration, ring-buffered warps, cached dithering, EMJ2 coding, and verified camera physics.",
-    "zh": "跟課堂內容的差異：講義以單張原理與視訊觀念為主，本專題手寫即時逐像素引擎，並補齊自動校準、環狀緩衝扭曲、快取除閃、EMJ2 編碼與快門物理驗證。"
+    "en": "The lectures teach the ideas on single pictures. This project runs them on live video and adds auto calibration, ring buffers, cached dithering, the EMJ2 codec and checked camera models.",
+    "zh": "講義是用單張圖片講觀念；這個專題把它們放到即時影片上，並加上自動校準、環狀緩衝、快取抖動、EMJ2 編碼器和核對過的相機模型。"
+   },
+   {
+    "en": "Some numbers are measured only in the browser, like the 98 blur points and the speeds. Python re-checks the key numbers listed in Section 2.3 of the report.",
+    "zh": "有些數字只在瀏覽器量，例如 98 個模糊點和速度；Python 核對的是報告 2.3 節列的重要數字。"
+   },
+   {
+    "en": "The webcam version was tested only with a recorded video, not with a real camera.",
+    "zh": "鏡頭的版本只用錄好的影片測試過，沒有用真的鏡頭測。"
    }
   ]
  },
  "23": {
-  "en": "Footage and photos use free Mixkit and Wikimedia licenses, and split depth comes from the course list.",
-  "zh": "影片與照片皆取自 Mixkit 與 Wikimedia 免費授權，立體錯覺來自課程清單，程式與驗證全數自寫。",
+  "en": "The videos come from Mixkit, and the photos come from Wikimedia Commons. They are free to use. The white bar idea comes from our course list.",
+  "zh": "影片來自 Mixkit，照片來自 Wikimedia Commons。它們都可以免費使用，白線的點子來自課程補充清單。",
   "qa": []
  },
  "24": {
-  "en": "That wraps up my presentation. Thank you — happy to take any questions!",
-  "zh": "以上就是我的報告，謝謝大家聆聽，歡迎提問與指教！",
+  "en": "That is all for my talk. Thank you for listening. I'm happy to take your questions.",
+  "zh": "我的報告到這裡，謝謝大家聆聽。歡迎大家提問。",
   "qa": []
  }
 };

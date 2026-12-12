@@ -2,7 +2,7 @@
 
 **Design and Implementation of Browser-Based Real-Time Video Effects: From Chroma Keying to Temporal Aliasing**
 
-專題名稱：多媒體魔術鏡（Multimedia Magic Mirror）。多媒體系統（MI5300701）期末專題的 3D 簡報，共 24 頁。
+多媒體系統（MI5300701）期末專題的 3D 簡報，共 24 頁。
 
 3D presentation (24 pages) of the Multimedia Systems (MI5300701) final project.
 
@@ -20,9 +20,9 @@
 | R | 重播這一頁的鏡頭和影片 / Replay this page |
 | F | 全螢幕 / Full screen |
 
-滑鼠點畫面也可以換頁（點最左邊回上一頁）。請用電腦版的 Chrome、Edge 或 Firefox 觀看（需要 WebGL）。簡報裡有 18 段影片（全部約 67 MB），網路慢的時候，影片要等一下才會出現。
+滑鼠點畫面也可以換頁（點最左邊回上一頁）。請用電腦版的 Chrome、Edge 或 Firefox 觀看（需要 WebGL）。簡報裡有 18 段影片（全部約 72 MB），網路慢的時候，影片要等一下才會出現。
 
-Click the stage to go forward (click the far left to go back). Use a desktop browser with WebGL. The deck streams 18 videos (about 67 MB in total), so they may take a moment to appear on a slow connection.
+Click the stage to go forward (click the far left to go back). Use a desktop browser with WebGL. The deck streams 18 videos (about 72 MB in total), so they may take a moment to appear on a slow connection.
 
 ## 素材與授權 / Credits
 

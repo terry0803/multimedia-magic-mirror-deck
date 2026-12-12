@@ -40,7 +40,6 @@
           text: 'Design and Implementation of<br>Browser-Based Real-Time<br>Video Effects',
           h2: 'From Chroma Keying to Temporal Aliasing',
           zh: '網頁端即時影片特效之設計與實作：<br>從去背合成到取樣混疊' },
-        { t: 'name', x: 96, y: 676, en: 'Multimedia Magic Mirror', zh: '多媒體魔術鏡' },
         { t: 'who', x: 96, y: 872, html: '<b>林廷叡</b><small>Information Management (Master\'s)　資訊管理系碩士班</small><small>Course MI5300701　December 2026</small>' }
       ] },
 
@@ -214,7 +213,7 @@
       builds: [{ tab: T('Q&A', '提問交流'), cam: { p: [-0.7, 1.7, 4.4], t: [2.2, 1.48, -5.5], fov: 30, ox: 0.075 }, via: [[0.9, 1.55, 0.2, 1.9, 1.35, -5.2, 32]], dur: 4.6, set: D.env('golden') }],
       hud: [
         { t: 'title', x: 96, y: 150, w: 920, hs: 112, zs: 46,
-          eyebrow: 'MULTIMEDIA MAGIC MIRROR<em>多媒體魔術鏡</em>',
+          eyebrow: EB(6),
           text: 'Thank You', zh: '謝謝聆聽',
           sub: 'Questions &amp; Discussion<small>歡迎提問與指教</small>' }
       ] }

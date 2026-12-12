@@ -44,7 +44,7 @@
     g.fillText('RED BOXES = CHANGED CELLS SENT · 3 STATIC CLIPS BEAT FRAME-ORDER XZ', ix, iy + ih + 42);
     g.font = '600 20px ' + SANS;
     g.fillStyle = '#1C2A23';
-    g.fillText('紅框＝異動需傳送的格子；三段靜止勝畫格順序 xz（-7.8% / -3.5% / -2.4%），合成運鏡比 EMJ1 省 31.2%（MC 佔 7.9%）', ix, iy + ih + 78);
+    g.fillText('紅框＝異動需傳送的格子；三段靜止勝畫格順序 xz（-7.8% / -3.5% / -2.4%），合成運鏡比 EMJ1 省 31.2%（開運動補償比不開再省 7.9%）', ix, iy + ih + 78);
 
     // 右欄：核心指標卡片＋內嵌 4 條目橫向對照長條圖（高對比深墨色）
     const rx = 1126, rw = W - 72 - rx;
@@ -63,7 +63,7 @@
     g.fillText('3.81 KB/s', rx + 26, iy + 78);
     g.font = '700 18px ' + SANS;
     g.fillStyle = '#141F19';
-    g.fillText('61 KB / 16 s · -7.8% vs xz · 0.11 ms/f', rx + 298, iy + 72);
+    g.fillText('61 KB / 16 s · -7.8% vs xz · ~0.1 ms/f', rx + 298, iy + 72);
 
     // 內嵌迷你長條對照圖（zlib / EMJ1 / xz / EMJ2）
     const bars = [
@@ -89,9 +89,9 @@
 
     // 右欄：三個淺顯清楚的技術原理步驟（去縮寫化、高對比深墨字）
     const steps = [
-      ['1', '2D Neighbour Context + Arithmetic', 'Predicts red boxes from 2D & prior neighbours (32 contexts).', '用前格與 2D 鄰居 32 種脈絡預測紅框，以 30 位元算術編碼壓縮。'],
+      ['1', '2D Neighbour Context + Arithmetic Coding', 'Predicts red boxes from 2D & prior neighbours (32 contexts).', '用前格與 2D 鄰居 32 種脈絡預測紅框，以 30 位元算術編碼壓縮。'],
       ['2', 'Exact-Match Predictors + Motion Comp.', '48% match a neighbour or old frame; motion vectors cut pan 7.9%.', '48% 變動格直接命中鄰居或舊格；運動補償再省合成運鏡 7.9%。'],
-      ['3', '4-Sec Key Frames + 23 Files Verified', '4-sec key frames fix drops & beat xz; 23 unique files bit-exact.', '每 4 秒關鍵畫格仍勝 xz 可掉包復原；23 份獨立檔 Python 驗證一致。']
+      ['3', '4-Sec Key Frames + 23 Files Verified', '4-sec key frames recover from drops; 23 unique files bit-exact.', '每 4 秒一張關鍵畫格，掉包後能復原；23 份獨立檔 Python 驗證一致。']
     ];
     let sy = iy + 248;
     for (const [num, title, en, zh] of steps) {
@@ -150,9 +150,9 @@
       },
       {
         x: 1056, w: 792, bg: '#E6F1FA', bd: 'rgba(37, 89, 133, 0.45)', tagCol: '#1D4D75',
-        tag: 'HONEST BOUNDARIES  ·  實驗邊界條件',
-        en: 'Pan rows 0→4 decay 95.3% → 53.6% · Offline time-major xz = 3.55 KB/s',
-        zh: '合成運鏡僅第 0 列無前景遮擋；整段轉置之離線 xz 可達 3.55 KB/s（小 6.8%）'
+        tag: 'LIMITS  ·  限制',
+        en: 'Pan: direction match 95.3% → 53.6% (rows 0→4) · Dance: time-major xz 3.55 KB/s',
+        zh: '合成運鏡方向一致率從第 0 列 95.3% 降到第 4 列 53.6%；跳舞影片轉置後離線 xz 為 3.55 KB/s'
       }
     ];
     for (const c of cards) {

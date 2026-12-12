@@ -58,7 +58,7 @@
     const i = D.steps.findIndex(s => s.id === m[1]); return i < 0 ? null : [i, m[2] === 'last' ? 'last' : +(m[2] || 0)];
   }
   function resize() {
-    const W = innerWidth, H = innerHeight, w = Math.min(W, H * 16 / 9), h = w * 9 / 16, k = w / 1920;
+    const W = document.documentElement.clientWidth || innerWidth, H = document.documentElement.clientHeight || innerHeight, w = Math.min(W, H * 16 / 9), h = w * 9 / 16, k = w / 1920;
     document.documentElement.style.setProperty('--u', k + 'px'); D.hud.setScale(k);
     pr = D.EXPORT ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     D.world.resize(Math.round(w), Math.round(h), pr);

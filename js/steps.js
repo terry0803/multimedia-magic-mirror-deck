@@ -48,7 +48,7 @@
       builds: [{ tab: T('Overview', '系統總覽'), cam: { p: [5.4, 3.6, 7.4], t: [-0.8, 0.4, -1.0], fov: 54 }, via: [[2.4, 2.3, 5.2, 0.6, 1.1, -3.0, 44]], dur: 4.0, set: ON }],
       hud: [
         { t: 'title', x: 96, y: 120, w: 1000, hs: 58, zs: 30, eyebrow: EB(1), text: 'Four Real-Time Video Effects', zh: '四大即時影片特效' },
-        { t: 'text', x: 96, y: 948, w: 1380, html: '<div class="foot"><b>100% Per-Pixel JavaScript</b> on HTML5 Canvas — live in the browser, zero external vision libraries, verified in Python.<small>全自寫逐像素 JavaScript 運算（HTML5 Canvas），無需外部影像套件即時執行，並以 Python 獨立核對數值。</small></div>' }
+        { t: 'text', x: 96, y: 948, w: 1380, html: '<div class="foot"><b>Per-Pixel JavaScript</b> on HTML5 Canvas — live in the browser, zero external vision libraries, verified in Python.<small>逐像素 JavaScript 運算（HTML5 Canvas），不用外部影像套件即時執行，並以 Python 獨立核對數值。</small></div>' }
       ],
       tags: [
         { at: [-6.95, 1.72, 3.0], sx: 76, sy: 560, lx: 256, ly: 560, w: 380, cls: 'rich',
@@ -56,7 +56,7 @@
         { at: [-4.7, 1.5, -1.9], sx: 510, sy: 560, lx: 690, ly: 560, w: 380, cls: 'rich',
           html: 'Chroma Keying<small>綠幕去背換背景</small><span class="g">Zero-tuning auto green screen &amp; split-depth 3D</span><small>免調參自動去背與立體錯覺合成</small>' },
         { at: [2.9, 1.5, -5.46], sx: 950, sy: 560, lx: 1180, ly: 560, w: 400, cls: 'rich',
-          html: 'Emoji Mirror<small>Emoji 即時鏡子</small><span class="g">Flicker-free 256-emoji mosaic &amp; 3.81 KB/s EMJ2 codec</span><small>不閃爍馬賽克與 3.81 KB/s EMJ2 串流編碼</small>' },
+          html: 'Emoji Mirror<small>Emoji 即時鏡子</small><span class="g">Flicker-free 256-emoji mosaic &amp; 3.81&nbsp;KB/s EMJ2 codec</span><small>不閃爍馬賽克與 3.81&nbsp;KB/s EMJ2 串流編碼</small>' },
         { at: [5.25, 0.9, -5.08], sx: 1415, sy: 650, lx: 1620, ly: 650, w: 425, cls: 'rich',
           html: 'Wagon-Wheel Aliasing<small>車輪倒轉與相機模型</small><span class="g">N-spoke aliasing predictor, shutter blur &amp; rolling shutter</span><small>任意輻條倒轉預測、快門模糊與果凍效應</small>' }
       ] },
@@ -76,13 +76,13 @@
 
     { id: 'step-06-keydiff', bare: true, page: 6, act: 2, inAct: 1, screens: SC('mix', 'resKey'),
       builds: [{ tab: T('Insights', '技術亮點'), cam: { p: [-0.6, 1.7, 2.4], t: [-5.6, 1.2, -2.9], fov: 44, ox: 0.15 }, via: [[-2.3, 1.75, 0.9, -5.1, 1.35, -2.4, 36]], dur: 3.6 }],
-      hud: [SUM(2, 'Zero-Tuning Auto Keying', '免調參自動去背，邊緣乾淨不破洞', [
+      hud: [SUM(2, 'Zero-Tuning Auto Keying', '免調參自動去背，大幅減少誤挖破洞', [
         ['Samples the <b>four corners</b> to calibrate each clip\'s true green hue (94°, not 120°) — no sliders needed.', '自動取樣畫面四角校準真實綠幕色相，換影片不用重新拉參數。', '01 · AUTO HUE CALIBRATION'],
         ['Dark hair has noisy HSV hue; combining <b>four HSV + RGB gates</b> avoids ~2,400 false cutouts per frame.', '深色頭髮在低飽和下色相雜訊高，四重條件同時把關避免人物破洞。', '02 · 4-GATE HSV + RGB MASK'],
         ['1-px erosion, 3×3 softening, and green spill suppression run live at <b>~17 ms / frame</b>.', '1 px 內縮、3×3 柔邊與綠邊抑制，瀏覽器即時運算僅約 17 毫秒／格。', '03 · CLEAN EDGES IN REAL TIME']
       ], null, null, [
         { img: '../簡報/素材/p_key_1a.jpg', badge: 'FIXED 120°', bad: true, en: 'Hard-coded pure green leaves a 45% green veil', zh: '未校準寫死 120°：背景整片罩綠霧' },
-        { img: '../簡報/素材/p_key_1b.jpg', badge: 'OURS · AUTO 94°', en: '4-corner calibration + spill cap: crystal clear', zh: '本專題四角自動校準＋抑綠光：乾淨無霧' }
+        { img: '../簡報/素材/p_key_1b.jpg', badge: 'OURS · AUTO 94°', en: '4-corner calibration + spill cap: no green veil', zh: '本專題四角自動校準＋抑綠光：乾淨無霧' }
       ])] },
 
     /* ---------- Act 3: 時間分身（左牆前段投影幕） (7–11) ---------- */
@@ -133,11 +133,11 @@
     { id: 'step-16-emojidiff', bare: true, page: 16, act: 4, inAct: 1, screens: SC('resEmoji'),
       builds: [{ tab: T('Insights', '亮點'), cam: { p: [0.0, 1.6, -2.2], t: [3.2, 1.3, -5.4], fov: 44, ox: 0.21 }, via: [[1.6, 1.68, -2.1, 3.0, 1.5, -5.4, 36]], dur: 3.4, set: BL }],
       hud: [SUM(4, 'Flicker-Free Live Emoji Mosaic', '不閃爍的即時 Emoji 動態馬賽克', [
-        ['Unlike static photo mosaics, quantization and dithering run live at <b>24 fps (1.5–6.8 ms / frame)</b>.', '跳脫靜態拼貼，瀏覽器即時量化與抖動，每格僅 1.5～6.8 毫秒。', '01 · LIVE 24 FPS VIDEO'],
-        ['Selects <b>256 maximally spread emoji</b> from 2,184 candidates, cutting mean colour error <b>36.4 → 11.5</b>.', '從 2,184 個候選挑出最分散的 256 色，平均色差由 36.4 降至 11.5。', '02 · MAX-SPREAD PALETTE'],
-        ['Static background is Floyd–Steinberg dithered <b>once and cached</b> — 6.0 s flicker drops <b>261 → 0</b> (238 avg).', '靜態背景只算一次誤差擴散並快取，第 6 秒閃爍由 261 歸零（8 格均值 238）。', '03 · ZERO BACKGROUND FLICKER']
+        ['Unlike static photo mosaics, quantization and dithering run live at <b>24 fps (1.5–6.8 ms / frame)</b>.', '跳脫靜態拼貼，瀏覽器即時量化與抖動，每個畫格僅 1.5～6.8 毫秒。', '01 · LIVE 24 FPS VIDEO'],
+        ['Picks <b>256 spread-out emoji tiles</b> from 2,184 candidates (each emoji on black and on white), cutting mean colour error <b style="white-space:nowrap">36.4 → 11.5</b>.', '從黑底、白底共 2,184 個候選逐一挑最遠的 256 色，平均色差由 36.4 降至 11.5。', '02 · SPREAD-OUT PALETTE'],
+        ['Static background is Floyd–Steinberg dithered <b>once and cached</b> — 6.0&nbsp;s flicker drops <b>261 → 0</b> (238 avg).', '靜態背景只算一次誤差擴散並快取，第 6 秒閃爍由 261 歸零（8 個畫格均值 238）。', '03 · ZERO BACKGROUND FLICKER']
       ], 76, 740, [
-        { img: '../簡報/素材/p_emoji_5a.jpg', badge: 'NO CACHE · 261 AT 6.0 S', bad: true, en: 'Full-frame dithering: 261 bg cells flash at 6.0 s', zh: '每格全重算：第 6 秒靜止背景閃爍 261 格' },
+        { img: '../簡報/素材/p_emoji_5a.jpg', badge: 'NO CACHE · 261 AT 6.0 S', bad: true, en: 'Full-frame dithering: 261 bg cells flash at 6.0 s', zh: '每個畫格全重算：第 6 秒靜止背景閃爍 261 格' },
         { img: '../簡報/素材/p_emoji_5b.jpg', badge: 'OURS · 0 BG FLICKER', en: 'Background-cached dithering: 0 bg flicker', zh: '本專題背景快取：靜止背景 0 閃爍' }
       ])] },
 
@@ -161,11 +161,11 @@
     { id: 'step-21-wheeldiff', bare: true, page: 21, act: 5, inAct: 1, screens: SC('resEmoji', 'flowOut', 'off', 'resWheel'),
       builds: [{ tab: T('Insights', '亮點'), cam: { p: [-0.2, 1.9, 3.6], t: [6.95, 1.25, 4.6], fov: 40, ox: 0.16 }, via: [[2.6, 1.72, 3.7, 6.93, 1.5, 4.2, 34]], dur: 3.8 }],
       hud: [SUM(5, 'Generalized Aliasing & Real Cameras', '通用取樣預測與真實相機物理模型', [
-        ['Extends the single-hand textbook case to <b>any spoke count N &amp; fps</b> — predicting apparent motion live.', '將課本單指針模型推廣至任意輻條數與每秒格數，即時預測視覺轉速與方向。', '01 · N-SPOKE SYMMETRY MODEL'],
+        ['Extends the single-hand textbook case to <b>any spoke count N &amp; fps</b> — predicting apparent motion live.', '將課本單指針模型推廣至任意輻條數與每秒張數，即時預測視覺轉速與方向。', '01 · N-SPOKE SYMMETRY MODEL'],
         ['Simulates <b>finite shutter exposure</b> (temporal low-pass blur) and <b>rolling shutter</b> (row readout curve).', '補齊有限曝光（時間模糊）與捲動快門（逐列彎曲）兩種真實效應。', '02 · TWO REAL-CAMERA MODELS'],
-        ['Measured blur matches analytical <b>sinc(πx)</b> across <b>49 speeds</b> (max error 0.0046); rolling shutter within <b>0.26°</b>.', '49 組轉速最大誤差 0.0046（sinc 模型）；捲動快門誤差 0.26° 內。', '03 · QUANTITATIVELY VERIFIED']
+        ['Measured blur matches analytical <b>sinc(πx)</b> across <b>49 speeds</b> (max error 0.0046); rolling shutter max error <b>0.26°</b>.', '49 組轉速最大誤差 0.0046（sinc 模型）；捲動快門最多差 0.26°。', '03 · QUANTITATIVELY VERIFIED']
       ], null, null, [
-        { img: '../輸出/成品/車輪倒轉_曝光曲線.png', badge: '98 POINTS · MAX ERR 0.0046', en: 'Measured shutter contrast (circles) matches analytical |sinc(πx)| across 49 speeds × 2 shutters', zh: 'Python 實測 98 組對比圓圈精準貼合兩條理論 |sinc| 曲線，證實物理驗證非單純動畫' }
+        { img: '../輸出/成品/車輪倒轉_曝光曲線.png', badge: '98 POINTS · MAX ERR 0.0046', en: 'Measured shutter contrast (circles) matches analytical |sinc(πx)| across 49 speeds × 2 shutters', zh: '網頁實測 98 點（圓圈）都貼著兩條理論 |sinc| 曲線，Python 另外重量其中 10 點，結果一致' }
       ])] },
 
     /* ---------- Act 6: 總結與提問 (22–24) ---------- */
@@ -182,17 +182,17 @@
           { thumb: 'thumb_clone.jpg', en: 'Temporal Clones', zh: '時間分身', pts: [
             ['Auto-framed live multi-clones', '自動掃描縮放，即時多分身'],
             ['29-frame ring buffer (~75 MB)', '29 格環狀緩衝壓低記憶體'],
-            ['Trail (shared) &amp; 1-s time warp', '共用殘影與 1 秒時間扭曲']
+            ['Trail (shared) &amp; 1-s time warp', '共用緩衝的殘影與 1 秒時間扭曲']
           ] },
           { thumb: 'thumb_emoji.jpg', en: 'Emoji Mirror', zh: 'Emoji 鏡子', pts: [
-            ['256 max-spread emoji palette', '256 色均勻分散調色盤'],
+            ['256-tile spread-out palette', '256 色分散取色調色盤'],
             ['Flicker-free cached dithering', '背景快取誤差擴散零閃爍'],
-            ['3.81 KB/s EMJ2 (beats frame-order xz)', '3.81 KB/s EMJ2 編碼（靜止勝 xz）']
+            ['3.81&nbsp;KB/s EMJ2; beats <span style="white-space:nowrap">frame-order</span> xz on static clips', '3.81&nbsp;KB/s EMJ2（靜止背景勝畫格順序 xz）']
           ] },
           { thumb: 'thumb_wheel.jpg', en: 'Wagon-Wheel Aliasing', zh: '車輪倒轉', pts: [
-            ['Any spoke count & frame rate', '任意輻條數與每秒格數即時預測'],
+            ['Any spoke count & frame rate', '任意輻條數與每秒張數即時預測'],
             ['Finite shutter & rolling shutter', '曝光模糊與捲動快門模擬'],
-            ['Verified on 49 speeds in Python', '49 組轉速 Python 數值核對']
+            ['Matches theory at 49 speeds', '49 種轉速都貼合理論公式']
           ] }
         ] }
       ] },
@@ -206,7 +206,7 @@
           ['Background Photos (3 images)', '背景照片素材（3 張）', 'Wikimedia Commons (CC0 1.0 Public Domain)', 'Ishigaki Crystal Beach (Syced) · New York City Street (Alanthebox) · Lysefjorden from Preikestolen (Pixel.la)'],
           ['Emoji Glyphs', 'Emoji 圖示字型', 'Windows Segoe UI Emoji Font', 'Windows 系統內建 Segoe UI Emoji 字型，取樣建立 256 色調色盤'],
           ['Split-Depth Reference', '立體錯覺參考來源', 'Course Resource List (Nov 9): "Stereoscopic effect with 2 lines"', '課程補充參考清單（11/9）：兩條白線立體錯覺原理'],
-          ['Code & Verification', '程式實作與數值驗證', 'Custom Vanilla JavaScript (HTML5 Canvas) & Python Test Suite', '全自寫瀏覽器逐像素特效引擎（無外部影像套件）與獨立 Python 核對腳本']
+          ['Code & Verification', '程式實作與數值驗證', 'Custom Vanilla JavaScript (HTML5 Canvas) & Python Test Suite', '瀏覽器逐像素特效程式（不用外部影像套件）與獨立的 Python 核對腳本']
         ] }
       ] },
 

@@ -11,7 +11,7 @@
     3: ['Temporal Clones', '時間分身'],
     4: ['Emoji Mirror', 'Emoji 鏡子'],
     5: ['Wagon-Wheel', '車輪倒轉'],
-    6: ['Summary & Q&A', '總結與提問']
+    6: ['Summary', '總結']
   };
   const EB = (a, suffixEn, suffixZh) => `${D.ACTS[a][0].toUpperCase()}${suffixEn ? ' · ' + suffixEn : ''}<em>${D.ACTS[a][1]}${suffixZh ? ' · ' + suffixZh : ''}</em>`;
   const TV = (deg, d, y, ty) => { const a = deg * Math.PI / 180, c = [-4.7, 1.5, -1.9]; return { p: [c[0] + Math.cos(a) * d, y, c[2] + Math.sin(a) * d], t: [c[0], ty, c[2]], fov: 30 }; };
@@ -167,7 +167,7 @@
         { img: '../輸出/成品/車輪倒轉_曝光曲線.png', badge: '98 POINTS · MAX ERR 0.0046', en: 'Measured shutter contrast (circles) matches analytical |sinc(πx)| across 49 speeds × 2 shutters', zh: '網頁實測 98 點（圓圈）都貼著兩條理論 |sinc| 曲線，Python 另外重量其中 10 點，結果一致' }
       ])] },
 
-    /* ---------- Act 6: 總結與提問 (22–24) ---------- */
+    /* ---------- Act 6: 總結 (22–24) ---------- */
     { id: 'step-22-new', page: 22, act: 6, inAct: 1 / 3, screens: SC('mix', 'key6', 'trail', 'resWheel'),
       builds: [{ tab: T('Highlights', '專題亮點'), cam: { p: [0.4, 3.45, 5.4], t: [0.35, 0.25, -3.2], fov: 48 }, via: [[0.2, 2.7, 4.7, 2.5, 1.3, -1.0, 46]], dur: 4.6, set: ON }],
       hud: [
@@ -210,12 +210,11 @@
       ] },
 
     { id: 'step-24-thanks', page: 24, act: 6, inAct: 1, screens: SC('mix'),
-      builds: [{ tab: T('Q&A', '提問交流'), cam: { p: [-0.7, 1.7, 4.4], t: [2.2, 1.48, -5.5], fov: 30, ox: 0.075 }, via: [[0.9, 1.55, 0.2, 1.9, 1.35, -5.2, 32]], dur: 4.6, set: D.env('golden') }],
+      builds: [{ tab: T('Thank You', '謝謝聆聽'), cam: { p: [-0.7, 1.7, 4.4], t: [2.2, 1.48, -5.5], fov: 30, ox: 0.075 }, via: [[0.9, 1.55, 0.2, 1.9, 1.35, -5.2, 32]], dur: 4.6, set: D.env('golden') }],
       hud: [
         { t: 'title', x: 96, y: 150, w: 920, hs: 112, zs: 46,
           eyebrow: EB(6),
-          text: 'Thank You', zh: '謝謝聆聽',
-          sub: 'Questions &amp; Discussion<small>歡迎提問與指教</small>' }
+          text: 'Thank You', zh: '謝謝聆聽' }
       ] }
   ];
 })();
